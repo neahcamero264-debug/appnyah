@@ -10,3 +10,8 @@
   from = "/api/plans"
   to = "/.netlify/functions/plans"
   status = 200
+
+[[redirects]]
+  from = "/api/auth"
+  to = "/.netlify/functions/auth"
+  status = 200

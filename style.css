@@ -208,6 +208,20 @@ button {
     background: #e9ddc9;
 }
 
+.account-button {
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 16px;
+    background: var(--green);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.account-button:hover {
+    background: var(--dark-green);
+}
+
 /* WELCOME BANNER */
 
 .welcome-banner {
@@ -796,6 +810,15 @@ tbody tr:hover {
     justify-content: flex-end;
     gap: 10px;
     margin-top: 25px;
+}
+
+.auth-buttons {
+    justify-content: space-between;
+}
+
+.auth-error {
+    color: #a13d35;
+    font-size: 12px;
 }
 
 .cancel-button {

@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { getDatabase as getNetlifyDatabase } from "@netlify/database";
-
-const cookieName = "study_planner_session";
+import {
+    getAuthenticatedUser,
+    getCookieValue,
+    getDatabase,
+    sessionCookieName
+} from "./database.mjs";
 const allowedTypes = new Set([
     "Study Session",
     "Quiz",
@@ -13,23 +16,13 @@ const allowedTypes = new Set([
 const allowedPriorities = new Set(["High", "Medium", "Low"]);
 const allowedStatuses = new Set(["Pending", "In Progress", "Completed"]);
 
-let databaseClient;
-
-function getDatabase() {
-    if (!databaseClient) {
-        databaseClient = getNetlifyDatabase();
+async function getSession(request) {
+    const user = await getAuthenticatedUser(request);
+    if (user) {
+        return { ownerId: user.id, setCookie: null };
     }
 
-    return databaseClient;
-}
-
-function getSession(request) {
-    const cookieHeader = request.headers.get("cookie") || "";
-    const cookie = cookieHeader
-        .split(";")
-        .map(part => part.trim())
-        .find(part => part.startsWith(`${cookieName}=`));
-    const value = cookie ? cookie.slice(cookieName.length + 1) : "";
+    const value = getCookieValue(request);
 
     if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) {
         return { ownerId: value, setCookie: null };
@@ -38,7 +31,7 @@ function getSession(request) {
     const ownerId = randomUUID();
     return {
         ownerId,
-        setCookie: `${cookieName}=${ownerId}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=31536000`
+        setCookie: `${sessionCookieName}=${ownerId}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=31536000`
     };
 }
 
@@ -90,17 +83,19 @@ function validatePlans(plans) {
 }
 
 export default async function handler(request) {
-    const { ownerId, setCookie } = getSession(request);
-
     if (request.method !== "GET" && request.method !== "PUT") {
         return jsonResponse(
             { error: "Method not allowed." },
-            405,
-            setCookie
+            405
         );
     }
 
+    let setCookie;
     try {
+        const session = await getSession(request);
+        const ownerId = session.ownerId;
+        setCookie = session.setCookie;
+
         if (request.method === "GET") {
             const result = await getDatabase().sql`
                 SELECT plans FROM study_planner_data WHERE owner_id = ${ownerId}

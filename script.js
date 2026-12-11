@@ -8,6 +8,8 @@ const STORAGE_KEY = "studyBloomPlans";
 let plans = [];
 let plansReady = false;
 let saveQueue = Promise.resolve();
+let currentUser = null;
+let authMode = "login";
 
 let reminderSettings = JSON.parse(
     localStorage.getItem("studyBloomReminders") ||
@@ -28,6 +30,14 @@ const reminderToggle = document.getElementById("reminderToggle");
 const reminderMinutes = document.getElementById("reminderMinutes");
 const reminderMessage = document.getElementById("reminderMessage");
 const storageStatus = document.getElementById("storageStatus");
+const accountButton = document.getElementById("accountButton");
+const authModal = document.getElementById("authModal");
+const authForm = document.getElementById("authForm");
+const authUsername = document.getElementById("authUsername");
+const authPassword = document.getElementById("authPassword");
+const authError = document.getElementById("authError");
+const authSubmitButton = document.getElementById("authSubmitButton");
+const authModeToggle = document.getElementById("authModeToggle");
 
 const today = getLocalDate();
 
@@ -104,8 +114,8 @@ function showStorageStatus(message) {
     storageStatus.classList.toggle("hidden", !message);
 }
 
-async function requestPlans(method, body) {
-    const response = await fetch("/api/plans", {
+async function requestApi(path, method, body) {
+    const response = await fetch(path, {
         method,
         headers: body ? { "Content-Type": "application/json" } : {},
         body: body ? JSON.stringify(body) : undefined
@@ -126,6 +136,118 @@ async function requestPlans(method, body) {
 
     return result;
 }
+
+function requestPlans(method, body) {
+    return requestApi("/api/plans", method, body);
+}
+
+function updateAccountButton() {
+    accountButton.textContent = currentUser ? "Sign out" : "Log in";
+    accountButton.title = currentUser
+        ? `Signed in as ${currentUser.username}`
+        : "Log in or create an account to sync your study plans";
+}
+
+function setAuthMode(mode) {
+    authMode = mode;
+    document.getElementById("authTitle").textContent =
+        mode === "login" ? "Welcome back 🌿" : "Create your account 🌱";
+    document.getElementById("authDescription").textContent =
+        mode === "login"
+            ? "Log in to access your study plans."
+            : "Create an account to sync your study plans across devices.";
+    authSubmitButton.textContent = mode === "login" ? "Log in" : "Create account";
+    authModeToggle.textContent =
+        mode === "login" ? "Create an account" : "Already have an account?";
+    authPassword.autocomplete =
+        mode === "login" ? "current-password" : "new-password";
+    authError.classList.add("hidden");
+    authError.textContent = "";
+}
+
+function openAuthModal() {
+    authForm.reset();
+    setAuthMode("login");
+    authModal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    authUsername.focus();
+}
+
+function closeAuthModal() {
+    authModal.classList.add("hidden");
+    document.body.style.overflow = "";
+}
+
+authModal.addEventListener("click", event => {
+    if (event.target === authModal) {
+        closeAuthModal();
+    }
+});
+
+document.getElementById("authCloseButton").addEventListener("click", closeAuthModal);
+authModeToggle.addEventListener("click", () => {
+    setAuthMode(authMode === "login" ? "register" : "login");
+});
+
+accountButton.addEventListener("click", async () => {
+    if (!currentUser) {
+        openAuthModal();
+        return;
+    }
+
+    accountButton.disabled = true;
+    try {
+        await saveQueue;
+        await requestApi("/api/auth", "DELETE");
+        currentUser = null;
+        updateAccountButton();
+        plansReady = false;
+        await initializePlans();
+        renderAll();
+    } catch (error) {
+        console.error("Could not sign out:", error);
+        showStorageStatus("Could not sign out. Please check your connection and try again.");
+    } finally {
+        accountButton.disabled = false;
+    }
+});
+
+authForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    authError.textContent = "";
+    authError.classList.add("hidden");
+    authSubmitButton.disabled = true;
+    authModeToggle.disabled = true;
+    let authenticationCompleted = false;
+
+    try {
+        await saveQueue;
+        const result = await requestApi("/api/auth", "POST", {
+            action: authMode,
+            username: authUsername.value,
+            password: authPassword.value
+        });
+
+        currentUser = result.user;
+        updateAccountButton();
+        closeAuthModal();
+        authenticationCompleted = true;
+        plansReady = false;
+        await initializePlans();
+        renderAll();
+    } catch (error) {
+        if (authenticationCompleted) {
+            console.error("Could not load plans after signing in:", error);
+            showStorageStatus("You are signed in, but your plans could not be loaded. Please reload.");
+        } else {
+            authError.textContent = error.message;
+            authError.classList.remove("hidden");
+        }
+    } finally {
+        authSubmitButton.disabled = false;
+        authModeToggle.disabled = false;
+    }
+});
 
 async function initializePlans() {
     showStorageStatus("Connecting to your planner...");
@@ -220,7 +342,10 @@ planModal.addEventListener("click", function(event) {
 });
 
 document.addEventListener("keydown", function(event) {
-    if (event.key === "Escape") closeModal();
+    if (event.key === "Escape") {
+        closeModal();
+        closeAuthModal();
+    }
 });
 
 // ==========================================
@@ -858,7 +983,12 @@ document.getElementById("notificationButton").addEventListener(
 // START WEBSITE
 // ==========================================
 
-initializePlans()
+requestApi("/api/auth", "GET")
+    .then(result => {
+        currentUser = result.user;
+        updateAccountButton();
+        return initializePlans();
+    })
     .then(() => {
         loadReminderSettings();
         renderAll();
@@ -867,6 +997,6 @@ initializePlans()
     .catch(error => {
         console.error("Could not load plans from PostgreSQL:", error);
         showStorageStatus(
-            "Could not connect to your planner database. Check the Netlify DATABASE_URL setting and database setup, then reload."
+            "Could not connect to your planner database. Check the Netlify Database setup, then reload."
         );
     });
