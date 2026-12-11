@@ -1,0 +1,25 @@
+
+{
+  "id": "./",
+  "name": "Student Study Planner",
+  "short_name": "Study Planner",
+  "description": "Plan your study sessions, subjects, and deadlines.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f8f2",
+  "theme_color": "#789b70",
+  "icons": [
+    {
+      "src": "images/book-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+      
+    
+  ]
+}
+
+  

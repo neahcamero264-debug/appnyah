@@ -1,0 +1,425 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#789b70">
+    <meta name="description" content="A personal study planner to organize subjects, study sessions, and deadlines.">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Study Planner">
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="icon" type="image/png" href="images/book-icon.png">
+
+    <title>Student Study Planner</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        .install-app-button {
+            border: 0;
+            border-radius: 12px;
+            padding: 11px 15px;
+            background: #789b70;
+            color: #fff;
+            font: 700 14px inherit;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(50,80,45,.14);
+        }
+
+        .install-app-button:hover {
+            filter: brightness(.95);
+        }
+
+        .install-app-button:focus-visible {
+            outline: 3px solid #d6e7ce;
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 600px) {
+            .install-app-button {
+                padding: 9px 11px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">🌱</div>
+            <div>
+                <h2>STUDENT STUDY PLANNER</h2>
+                <small>Plan • Learn • Grow</small>
+            </div>
+        </div>
+
+        <div class="side-label">MENU</div>
+        <nav>
+            <a href="#dashboard" class="nav-link active">🏡 Dashboard</a>
+            <a href="#planner" class="nav-link">📚 My Planner</a>
+            <a href="#progress" class="nav-link">📊 Progress</a>
+        </nav>
+
+        <div class="side-label">PREFERENCES</div>
+        <nav>
+            <a href="#reminders" class="nav-link">🔔 Reminders</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="plant-card">
+                <span class="plant-emoji">🌿</span>
+                <h3>Little steps matter!</h3>
+                <p>Every study session brings you closer to your goals.</p>
+            </div>
+            <p class="copyright">Made for students ♡</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="date-text" id="todayDate"></p>
+                <h1>Good day, Student! <span>☀️</span></h1>
+                <p class="subtitle">Let's make today productive and meaningful.</p>
+            </div>
+
+            <div class="top-actions">
+                <button class="install-app-button" id="installAppBtn" type="button">
+                    ⬇ Install App
+                </button>
+
+                <button class="icon-button" id="notificationButton" title="Enable notifications">🔔</button>
+                <div class="profile">🎓</div>
+            </div>
+        </header>
+
+        <section id="dashboard">
+            <div class="welcome-banner">
+                <div>
+                    <span class="banner-tag">YOUR PERSONAL STUDY SPACE</span>
+                    <h2>Small progress is still progress. 🌼</h2>
+                    <p>Organize your studies, manage your deadlines, and keep growing.</p>
+                    <button class="banner-button" onclick="openModal()">+ Add New Plan</button>
+                </div>
+                <div class="banner-art">📖🌿</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon green">📚</div>
+                    <p>Total Plans</p>
+                    <h2 id="totalPlans">0</h2>
+                    <small>All your study activities</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon yellow">⏳</div>
+                    <p>Pending Tasks</p>
+                    <h2 id="pendingPlans">0</h2>
+                    <small>Tasks waiting for you</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon brown">✅</div>
+                    <p>Completed</p>
+                    <h2 id="completedPlans">0</h2>
+                    <small>Tasks you've accomplished</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon pink">📈</div>
+                    <p>Progress</p>
+                    <h2 id="progressPercent">0%</h2>
+                    <small>Overall completion rate</small>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <section class="panel upcoming-panel">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Upcoming Tasks 🌷</h2>
+                            <p>Stay ahead of your deadlines.</p>
+                        </div>
+                        <a href="#planner" class="text-link">View all →</a>
+                    </div>
+
+                    <div id="upcomingList" class="upcoming-list">
+                        <div class="empty-state">🌱<p>No upcoming tasks yet.</p></div>
+                    </div>
+                </section>
+
+                <section class="panel progress-panel">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Study Progress 🌻</h2>
+                            <p>Your learning journey.</p>
+                        </div>
+                    </div>
+
+                    <div class="progress-circle" id="progressCircle">
+                        <div>
+                            <h2 id="circlePercent">0%</h2>
+                            <small>Completed</small>
+                        </div>
+                    </div>
+
+                    <div class="progress-legend">
+                        <span><i class="dot completed-dot"></i> Completed</span>
+                        <span><i class="dot pending-dot"></i> Remaining</span>
+                    </div>
+
+                    <p class="motivational" id="motivation">Every task starts with one small step! 🌱</p>
+                </section>
+            </div>
+        </section>
+
+        <section id="planner" class="planner-section">
+            <div class="section-heading planner-heading">
+                <div>
+                    <h2>My Study Planner 📚</h2>
+                    <p>Keep your subjects, study sessions, and deadlines organized.</p>
+                </div>
+                <button class="primary-button" onclick="openModal()">+ Add New Plan</button>
+            </div>
+
+            <div id="storageStatus" class="warning-box hidden" role="alert"></div>
+
+            <div class="filter-bar">
+                <input type="text" id="searchInput" placeholder="🔍 Search plans...">
+
+                <select id="subjectFilter">
+                    <option value="">All Subjects</option>
+                </select>
+
+                <select id="dateFilter">
+                    <option value="">All Dates</option>
+                    <option value="today">Today</option>
+                    <option value="week">Next 7 Days</option>
+                    <option value="overdue">Overdue</option>
+                </select>
+
+                <select id="sortFilter">
+                    <option value="urgency">Sort: Most Urgent</option>
+                    <option value="date">Sort: Earliest Date</option>
+                    <option value="subject">Sort: Subject</option>
+                    <option value="status">Sort: Status</option>
+                </select>
+            </div>
+
+            <div id="overlapWarning" class="warning-box hidden"></div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>SUBJECT / TASK</th>
+                            <th>TYPE</th>
+                            <th>DATE & TIME</th>
+                            <th>PRIORITY</th>
+                            <th>STATUS</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="planTable"></tbody>
+                </table>
+
+                <div id="emptyPlans" class="empty-state hidden">
+                    🌿
+                    <p>No plans found. Add your first study plan!</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="progress" class="panel summary-section">
+            <div class="section-heading">
+                <div>
+                    <h2>My Learning Summary 📊</h2>
+                    <p>See how much you've accomplished.</p>
+                </div>
+            </div>
+
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <span>🌟</span>
+                    <p>Completed Tasks</p>
+                    <h2 id="summaryCompleted">0</h2>
+                </div>
+
+                <div class="summary-item">
+                    <span>📖</span>
+                    <p>Study Sessions</p>
+                    <h2 id="summarySessions">0</h2>
+                </div>
+
+                <div class="summary-item">
+                    <span>📌</span>
+                    <p>Remaining Tasks</p>
+                    <h2 id="summaryRemaining">0</h2>
+                </div>
+
+                <div class="summary-item">
+                    <span>🎯</span>
+                    <p>Completion Rate</p>
+                    <h2 id="summaryRate">0%</h2>
+                </div>
+            </div>
+        </section>
+
+        <section id="reminders" class="panel reminder-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Reminder Settings 🔔</h2>
+                    <p>Choose when you want to be reminded about your plans.</p>
+                </div>
+            </div>
+
+            <div class="reminder-settings">
+                <label class="toggle-row">
+                    <span>
+                        <strong>Enable reminders</strong>
+                        <small>Receive browser notifications for upcoming plans.</small>
+                    </span>
+                    <input type="checkbox" id="reminderToggle">
+                </label>
+
+                <div class="reminder-time">
+                    <label for="reminderMinutes">Remind me before a plan:</label>
+                    <select id="reminderMinutes">
+                        <option value="5">5 minutes</option>
+                        <option value="15" selected>15 minutes</option>
+                        <option value="30">30 minutes</option>
+                        <option value="60">1 hour</option>
+                        <option value="1440">1 day</option>
+                    </select>
+                </div>
+
+                <button class="primary-button" id="saveReminder">Save Reminder Settings</button>
+                <p class="helper-text" id="reminderMessage">Browser permission is required for notifications.</p>
+            </div>
+        </section>
+
+        <footer>
+            <p>Grow your knowledge, one day at a time. ♡</p>
+        </footer>
+
+    </main>
+</div>
+
+<!-- ADD / EDIT PLAN MODAL -->
+<div class="modal-overlay hidden" id="planModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <h2 id="modalTitle">Create a Study Plan 🌱</h2>
+                <p>Fill in the details of your new plan.</p>
+            </div>
+            <button class="close-button" onclick="closeModal()">✕</button>
+        </div>
+
+        <form id="planForm">
+            <input type="hidden" id="planId">
+
+            <div class="form-group">
+                <label for="subject">Subject Name</label>
+                <input type="text" id="subject" placeholder="e.g. Mathematics" required maxlength="60">
+            </div>
+
+            <div class="form-group">
+                <label for="task">Task / Activity</label>
+                <input type="text" id="task" placeholder="e.g. Review Chapter 3" required maxlength="100">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="type">Plan Type</label>
+                    <select id="type">
+                        <option value="Study Session">Study Session</option>
+                        <option value="Quiz">Quiz</option>
+                        <option value="Assignment">Assignment</option>
+                        <option value="Exam">Exam</option>
+                        <option value="Project">Project</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="priority">Priority</label>
+                    <select id="priority">
+                        <option value="High">High</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="planDate">Date</label>
+                    <input type="date" id="planDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="planTime">Start Time</label>
+                    <input type="time" id="planTime" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="endTime">End Time</label>
+                <input type="time" id="endTime" required>
+            </div>
+
+            <div class="form-group">
+                <label for="status">Completion Status</label>
+                <select id="status">
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="recurrence">Study Routine</label>
+                <select id="recurrence">
+                    <option value="none">No recurrence</option>
+                    <option value="daily">Every day (7 days)</option>
+                    <option value="weekly">Every week (4 weeks)</option>
+                    <option value="monthly">Every month (12 months)</option>
+                </select>
+                <small class="helper-text">Creates additional sessions with the same details.</small>
+            </div>
+
+            <div class="modal-buttons">
+                <button type="button" class="cancel-button" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="primary-button">Save Plan 🌿</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<img src="images/book-icon.png" alt="Book Icon">
+
+<script src="script.js"></script>
+<script src="pwa.js"></script>
+
+</body>
+</html>
